@@ -22,7 +22,8 @@ const GAME = {
   "dash": {
    "distance": 5.0,
    "time": 0.18,
-   "charges": 2,
+   "charges": 1,
+   "most": 5,
    "recharge": 6.0,
    "invulnerable": 0.12,
    "blend": 0.15,
@@ -118,6 +119,10 @@ const GAME = {
   "sleigh_ride": 0.0,
   "snowman_decoy": 0.0,
   "gift_wrap": 0.0,
+  "reindeer_hop": 0.0,
+  "afterburner": 0.0,
+  "housetop": 0.0,
+  "frost_trail": 0.0,
   "frozen_demise": 0.0,
   "death_wish": 0.0,
   "frost_nova": 0.0,
@@ -132,6 +137,16 @@ const GAME = {
   "envy": 0.0,
   "candy_bonus": 0.0,
   "devil_deal": 0.0,
+  "horns": 0.0,
+  "krampus_sack": 0.0,
+  "terror": 0.0,
+  "birch_switch": 0.0,
+  "pulsating_aura": 0.0,
+  "long_night": 0.0,
+  "debt_collector": 0.0,
+  "adrenaline": 0.0,
+  "krampus_favour": 0.0,
+  "soul_price": 0.0,
   "translucent_pearl": 0.0,
   "wave_shield": 0.0,
   "crit_damage": 0.0,
@@ -188,7 +203,10 @@ const GAME = {
   "max_special": 2.0,
   "fuel_power": 2.0,
   "crit_multiplier": 2.0,
-  "armor_per_stack": 0.92,
+  "armor_most": 0.75,
+  "armor_base": 0.893,
+  "armor_least": 0.005,
+  "crit_most": 1.0,
   "size_per_stack": 0.2,
   "splash_per_stack": 0.1,
   "splash_edge_fraction": 0.3
@@ -769,6 +787,52 @@ const GAME = {
    "weight": 0.5,
    "text": "Every 10th kill drops a present. Shoot it to tie up the elves around it"
   },
+  "reindeer_hop": {
+   "name": "Reindeer Hop",
+   "group": "passive",
+   "tag": "speed",
+   "stat": "reindeer_hop",
+   "value": 1.0,
+   "mode": "add",
+   "unique": true,
+   "weight": 0.5,
+   "text": "Jump again in the air. The second jump throws every elf within 5 m away from you"
+  },
+  "afterburner": {
+   "name": "Afterburner",
+   "group": "passive",
+   "tag": "speed",
+   "needs": "dash",
+   "stat": "afterburner",
+   "value": 1.0,
+   "mode": "add",
+   "unique": true,
+   "weight": 0.5,
+   "text": "Dash charges come back in 3.5 s instead of 6"
+  },
+  "housetop": {
+   "name": "Up on the Housetop",
+   "group": "passive",
+   "tag": "speed",
+   "stat": "housetop",
+   "value": 1.0,
+   "mode": "add",
+   "unique": true,
+   "weight": 0.5,
+   "text": "+30% damage while your feet are off the ground"
+  },
+  "frost_trail": {
+   "name": "Frost Trail",
+   "group": "passive",
+   "tag": "freeze",
+   "needs": "slide",
+   "stat": "frost_trail",
+   "value": 1.0,
+   "mode": "add",
+   "unique": true,
+   "weight": 0.5,
+   "text": "Sliding leaves frost on the floor for 4 s. Elves on it are slowed"
+  },
   "lucky_dip": {
    "name": "Lucky Dip",
    "weapon": "gift_box",
@@ -1168,6 +1232,15 @@ const GAME = {
   "splitter_damage": 0.4,
   "splitter_size": 0.6,
   "splitter_speed": 12.0,
+  "hop_jumps": 1,
+  "hop_height": 1.0,
+  "hop_radius": 5.0,
+  "hop_push": 14.0,
+  "afterburner_recharge": 3.5,
+  "housetop_damage": 0.3,
+  "trail_step": 1.6,
+  "trail_radius": 1.3,
+  "trail_time": 4.0,
   "demise_radius": 3.0,
   "demise_damage": 0.2,
   "demise_chain": 3,
@@ -1669,7 +1742,7 @@ const GAME = {
    "name": "Double Barrel",
    "tag": "blast",
    "needs": "path",
-   "text": "Your next level-up opens your weapon's other path: both paths work together, and its evolutions come too",
+   "text": "Santa sells your weapon's other path too: both paths work together, and its evolutions come to the shop as well",
    "stat": "double_barrel",
    "value": 1.0,
    "mode": "add"
@@ -1752,6 +1825,126 @@ const GAME = {
    "value": 1.0,
    "mode": "add"
   },
+  "horns": {
+   "name": "Horns",
+   "pact": true,
+   "tag": "risk",
+   "pact_cost": 0.5,
+   "text": "Elves that touch you are gored: they lose 60% of their max HP and are thrown back (bosses: 2 s of your shooting, once a second)",
+   "stat": "horns",
+   "value": 1.0,
+   "mode": "add"
+  },
+  "krampus_sack": {
+   "name": "Krampus's Sack",
+   "pact": true,
+   "tag": "blast",
+   "pact_cost": 0.45,
+   "text": "Every 30 kills the sack opens at your feet and takes the 6 nearest elves (with their drops). A boss loses 5% of his HP instead",
+   "stat": "krampus_sack",
+   "value": 1.0,
+   "mode": "add"
+  },
+  "terror": {
+   "name": "Terror",
+   "pact": true,
+   "tag": "risk",
+   "pact_cost": 0.4,
+   "text": "When you're hit, every elf within 8 m flees for 2 s and takes +50% damage while scared. Once every 4 s",
+   "stat": "terror",
+   "value": 1.0,
+   "mode": "add"
+  },
+  "birch_switch": {
+   "name": "Birch Switch",
+   "pact": true,
+   "tag": "blast",
+   "pact_cost": 0.35,
+   "text": "Every 1.5 s of shooting you also lash everything within 6 m in front of you (half a second of your shooting, at least 60% of an elf's HP) and knock it back",
+   "stat": "birch_switch",
+   "value": 1.0,
+   "mode": "add"
+  },
+  "pulsating_aura": {
+   "name": "Pulsating Aura",
+   "pact": true,
+   "tag": "blast",
+   "pact_cost": 0.35,
+   "text": "Every 20 s of a wave you explode: every elf within 7 m takes 1.5 s of your shooting (at least 1.2 x an elf's HP)",
+   "stat": "pulsating_aura",
+   "value": 1.0,
+   "mode": "add"
+  },
+  "long_night": {
+   "name": "The Long Night",
+   "pact": true,
+   "tag": "precision",
+   "pact_cost": 0.3,
+   "text": "For the first 4 s of every wave the elves can't see you: they wander, and everything takes double damage",
+   "stat": "long_night",
+   "value": 1.0,
+   "mode": "add"
+  },
+  "debt_collector": {
+   "name": "Debt Collector",
+   "pact": true,
+   "tag": "risk",
+   "pact_cost": 0.3,
+   "text": "Whatever hits you up close is marked: it takes +60% damage from you, and killing it heals 3% of your max HP. Bosses too",
+   "stat": "debt_collector",
+   "value": 1.0,
+   "mode": "add"
+  },
+  "adrenaline": {
+   "name": "Adrenaline",
+   "pact": true,
+   "tag": "speed",
+   "pact_cost": 0.25,
+   "text": "Every 20 s of a wave, Reindeer Fuel kicks in. Each time, a 20% chance to lose 5 max HP",
+   "stat": "adrenaline",
+   "value": 1.0,
+   "mode": "add"
+  },
+  "evil_eye": {
+   "name": "Evil Eye",
+   "pact": true,
+   "tag": "precision",
+   "pact_cost": 0.25,
+   "text": "+20% crit chance",
+   "stat": "crit_chance",
+   "value": 0.2,
+   "mode": "add"
+  },
+  "cloven_hooves": {
+   "name": "Cloven Hooves",
+   "pact": true,
+   "tag": "speed",
+   "pact_cost": 0.2,
+   "text": "+25% move speed",
+   "stat": "move_speed_mult",
+   "value": 0.25,
+   "mode": "add"
+  },
+  "krampus_favour": {
+   "name": "Krampus's Favour",
+   "pact": true,
+   "tag": "risk",
+   "pact_cost": 0.2,
+   "text": "+0.75% damage and fire rate for every max HP you have paid Krampus (this deal too)",
+   "stat": "krampus_favour",
+   "value": 1.0,
+   "mode": "add"
+  },
+  "soul_price": {
+   "name": "Soul Price",
+   "pact": true,
+   "tag": "risk",
+   "pact_cost": 0.2,
+   "text": "+35% damage to bosses. Every boss you beat gives you 10 max HP back",
+   "stat": "soul_price",
+   "value": 1.0,
+   "mode": "add"
+  },
   "coal_volcano": {
    "name": "Coal Volcano",
    "weapon": "coal_bomb",
@@ -1831,6 +2024,21 @@ const GAME = {
   ],
   "reroll_price": 10,
   "reroll_step": 5,
+  "path_prices": [
+   40,
+   120,
+   300
+  ],
+  "extra_dash_prices": [
+   40,
+   60,
+   90,
+   135
+  ],
+  "path_section": "YOUR WEAPON",
+  "path_news": "Santa has a new path for your weapon",
+  "evolution_news": "Santa has a new evolution for your weapon",
+  "path_news_afford": "Your weapon's next step is in Santa's shop",
   "old_weapon_candy": 60,
   "interact_radius": 3.0,
   "shutter_time": 0.8,
@@ -1855,13 +2063,16 @@ const GAME = {
     "type": "consumable",
     "price": 50
    },
-   "training_manual": {
-    "name": "Training Manual",
-    "desc": "Half a level of XP. Every copy costs more.",
+   "greed": {
+    "name": "Greed",
+    "desc": "+20% XP from everything, for the rest of the run. Copies add up.",
+    "cost": "Enemies +12% HP, +8% damage",
     "type": "consumable",
     "price": 40,
-    "xp_share": 0.5,
-    "price_growth": 1.3
+    "price_growth": 1.5,
+    "xp": 0.2,
+    "hp": 0.12,
+    "damage": 0.08
    },
    "milk_and_cookies": {
     "name": "Milk & cookies",
@@ -1873,10 +2084,12 @@ const GAME = {
    },
    "rocket_skates": {
     "name": "Rocket Skates",
-    "desc": "A dash: 5 metres in a flash, on the ground or in the air, straight through elves. 2 charges, 6 s each to come back. Only its start is safe from hits.",
+    "desc": "A dash: 5 metres in a flash, on the ground or in the air, straight through elves. 1 charge, 6 s to come back; Santa sells more, up to 5. Only its start is safe from hits.",
     "type": "movement",
-    "price": 45,
-    "ability": "dash"
+    "price": 35,
+    "ability": "dash",
+    "extra_name": "Extra Dash",
+    "extra_desc": "One more dash charge, up to 5. They come back one at a time, 6 s each."
    },
    "slide_boots": {
     "name": "Slide Boots",
@@ -1973,7 +2186,7 @@ const GAME = {
    },
    "second_opinion": {
     "name": "Second Opinion",
-    "desc": "A token: new cards for one level-up. Hold 3 at most.",
+    "desc": "One reroll: press E on a level-up to swap its 3 cards for new ones. Hold up to 3.",
     "type": "tool",
     "price": 20,
     "max_held": 3
@@ -1993,11 +2206,12 @@ const GAME = {
    },
    "boss_bell": {
     "name": "Boss Bell",
-    "desc": "Beat the next boss and pick 2 legendaries. Not in the Elf HQ.",
-    "cost": "He has +50% HP",
+    "desc": "The next boss wave brings a second boss: two at once. Beat them and pick 2 legendaries. Not in the Elf HQ.",
+    "cost": "Two bosses, each with 75% of the boss's HP",
     "type": "bet",
-    "price": 50,
+    "price": 90,
     "hp": 1.5,
+    "pair_share": 0.75,
     "legendaries": 2
    }
   }
@@ -2122,6 +2336,8 @@ const GAME = {
   "base_wave": 5,
   "quota_start": 1.5,
   "quota_growth": 0.045,
+  "late_quota_from": 10,
+  "late_quota_growth": 0.04,
   "hp_growth": 0.17,
   "damage_start": 1.2,
   "overtime_from": 21,
@@ -2708,9 +2924,9 @@ const GAME = {
   "volley_gap": 0.18,
   "volley_spread": 2.5,
   "shot": {
-   "flight_time": 1.1,
-   "arc_height": 4.5,
-   "telegraph": 0.75,
+   "flight_time": 0.7,
+   "arc_height": 3.0,
+   "telegraph": 0.6,
    "shell": "frosty_snowball",
    "ring_color": "(0.45, 0.8, 1.0, 1.0)",
    "blast_radius": 1.7,
@@ -2721,14 +2937,14 @@ const GAME = {
   },
   "toss": {
    "telegraph": 1.5,
-   "speed": 14.0,
+   "speed": 22.0,
    "bounces": [
     7,
     8
    ],
    "shown_bounces": 3,
    "slowdown": 0.9,
-   "min_speed": 7.0,
+   "min_speed": 11.0,
    "damage": 20.0,
    "push": 14.0,
    "hit_margin": 0.5,
@@ -2749,7 +2965,7 @@ const GAME = {
    "telegraph": 1.1,
    "spread": 25.0,
    "radius": 1.0,
-   "speed": 7.5,
+   "speed": 13.0,
    "damage": 16.0,
    "push": 12.0,
    "hit_margin": 0.4,
@@ -2764,6 +2980,12 @@ const GAME = {
    0.75
   ],
   "damage_penalty": 1.0,
+  "apprentice_deals": 5,
+  "apprentice_question": "Become Krampus's apprentice?",
+  "apprentice_yes": "FOLLOW HIM DOWN",
+  "apprentice_no": "NOT NOW",
+  "apprentice_subtitle": "Krampus has a new apprentice",
+  "pacts": 3,
   "rarity": "rare",
   "value_mult": 3.0,
   "exclude": [
@@ -3203,7 +3425,7 @@ const GAME = {
  },
  "WORM": {
   "name": "WORMAMENTUS",
-  "max_hp": 16400.0,
+  "max_hp": 41000.0,
   "tough_rate": 0.0085,
   "tough_beyond": 0.11,
   "hp_growth": 0.45,
@@ -3236,7 +3458,7 @@ const GAME = {
    "green"
   ],
   "ornament_share": 0.01,
-  "pop_damage": 0.045,
+  "pop_damage": 0.03,
   "pop_window": 3.0,
   "pop_again": 0.4,
   "pop_radius": 3.0,
@@ -3538,8 +3760,8 @@ const GAME = {
   ],
   "machine_hp": 2100.0,
   "machine_drops": {
-   "hot_cocoa": 2,
-   "gingerbread_shield": 2
+   "hot_cocoa": 1.0,
+   "gingerbread_shield": 1.0
   },
   "drop_spread": [
    1.5,
@@ -3600,6 +3822,15 @@ const GAME = {
   "office_door_hint": "(0.0, 0.0, 21.0)",
   "office_inside": 22.2,
   "end_subtitle": "The revolution has come to an end",
+  "betrayal_subtitle": "Santa has been dethroned",
+  "deal_question": "Turn against Santa?",
+  "deal_loyal": "STAY LOYAL",
+  "deal_betray": "BETRAY SANTA",
+  "betrayal_spot": "(0.0, 0.0, -11.0)",
+  "betrayal_hint": {
+   "text": "Shoot Santa",
+   "seconds": 6.0
+  },
   "roof_hint": {
    "text": "Follow him to the roof",
    "font_size": 34,
@@ -3769,7 +4000,9 @@ const GAME = {
  },
  "MANAGER": {
   "name": "THE ELF MANAGER",
-  "max_hp": 2600.0,
+  "max_hp": 6500.0,
+  "tough_rate": 0.0085,
+  "tough_beyond": 0.11,
   "phase1_end": 0.0,
   "speed": 3.4,
   "route_speed": 4.2,
@@ -3869,7 +4102,7 @@ const GAME = {
  },
  "DELUXE": {
   "name": "ELF MANAGER DELUXE",
-  "max_hp": 13500.0,
+  "max_hp": 11000.0,
   "tough_rate": 0.0035,
   "tough_beyond": 0.1,
   "stages": [
@@ -3884,7 +4117,7 @@ const GAME = {
   "rise_depth": 15.0,
   "intro_roar": 1.0,
   "turn_rate": 2.5,
-  "speed": 0.34,
+  "speed": 0.49,
   "gap": [
    0.25,
    0.6
@@ -3911,13 +4144,44 @@ const GAME = {
      8.0,
      6.0
     ]
+   },
+   "evict": {
+    "weight": 2.5,
+    "cooldown": [
+     99.0,
+     7.0,
+     6.0
+    ]
    }
   },
+  "evict": {
+   "quarters": [
+    1,
+    1,
+    2
+   ],
+   "warning": 2.5,
+   "walk_speed": 3.2,
+   "margin": 0.5,
+   "damage": 14.0,
+   "push": 10.0,
+   "camp_radius": 4.0,
+   "camp_time": 5.0,
+   "sign": "EVICTION NOTICE",
+   "sign_size": 220,
+   "sign_height": 3.5,
+   "sign_color": "(1.0, 0.25, 0.2, 1.0)",
+   "blasts": 4,
+   "line_lift": 0.1,
+   "recover": 0.6
+  },
+  "immune_text": "IMMUNE",
+  "immune_every": 0.5,
   "chase": {
    "climb_time": 1.6,
    "hop_height": 4.0,
    "time": 12.0,
-   "speed": 3.2,
+   "speed": 4.6,
    "body_radius": 2.9,
    "body_height": 9.4,
    "bomb_every": 1.6,
@@ -4069,6 +4333,179 @@ const GAME = {
    "turn": 32.0,
    "color": "(0.749, 0.9373, 1.0, 1.0)"
   }
+ },
+ "SANTA_BOSS": {
+  "name": "SANTA CLAUS",
+  "max_hp": 4000.0,
+  "tough_rate": 0.0085,
+  "tough_beyond": 0.11,
+  "xp": 0,
+  "candy_chance": 0.0,
+  "candy_min": 0,
+  "candy_max": 0,
+  "speed": 0.0,
+  "contact_damage": 0.0,
+  "attack_range": 0.0,
+  "attack_cooldown": 1.0,
+  "scale": 1.25,
+  "waist": 1.1,
+  "head": 1.86,
+  "head_radius": 0.42,
+  "boxes": {
+   "south": {
+    "at": "(0.0, 0.0, -20.5)",
+    "colour": "blue",
+    "attack": "refund"
+   },
+   "north": {
+    "at": "(0.0, 0.0, 19.5)",
+    "colour": "gold",
+    "attack": "list"
+   },
+   "east": {
+    "at": "(25.5, 0.0, 0.0)",
+    "colour": "red",
+    "attack": "hohoho"
+   },
+   "west": {
+    "at": "(-25.5, 0.0, 0.0)",
+    "colour": "green",
+    "attack": "presents"
+   }
+  },
+  "first_box": "south",
+  "box_appear": 0.45,
+  "booth_hop": {
+   "time": 1.1,
+   "height": 3.5
+  },
+  "stages": [
+   0.66,
+   0.33
+  ],
+  "tell": [
+   1.1,
+   0.85,
+   0.7
+  ],
+  "inside": [
+   0.9,
+   0.65,
+   0.45
+  ],
+  "rise_time": 0.3,
+  "duck_time": 0.3,
+  "linger": 0.7,
+  "near_weight": 0.25,
+  "shake": 0.09,
+  "shake_rate": 26.0,
+  "lid_open": 1.9,
+  "decoy_from": 3,
+  "decoy": {
+   "count": 3,
+   "spread": [
+    1.5,
+    4.5
+   ],
+   "launch_gap": 0.15,
+   "lead_max": 6.0,
+   "flight_time": 1.1,
+   "arc_height": 6.0,
+   "telegraph": 0.85,
+   "shell": "coal_shell",
+   "ring_color": "(1.0, 0.25, 0.1, 1.0)",
+   "blast_radius": 1.7,
+   "blast_damage": 6.0,
+   "blast_push": 4.0,
+   "blast_fx_scale": 0.5
+  },
+  "hohoho": {
+   "shouts": 3,
+   "warning": 1.15,
+   "gap": 0.15,
+   "width": 6.0,
+   "max_length": 44.0,
+   "damage": 8.0,
+   "push": 16.0,
+   "hit_height": 3.0,
+   "line_lift": 0.08
+  },
+  "presents": {
+   "wind_time": 0.4,
+   "count": [
+    7,
+    9,
+    11
+   ],
+   "real": 2,
+   "real_types": {
+    "hot_cocoa": 1.0,
+    "gingerbread_shield": 1.0
+   },
+   "real_spread": [
+    4.0,
+    14.0
+   ],
+   "spread": [
+    2.5,
+    7.0
+   ],
+   "launch_gap": 0.12,
+   "lead_max": 6.0,
+   "flight_time": 1.3,
+   "arc_height": 7.0,
+   "telegraph": 0.9,
+   "shell": "santa_present",
+   "ring_color": "(1.0, 0.25, 0.1, 1.0)",
+   "blast_radius": 1.8,
+   "blast_damage": 7.0,
+   "blast_push": 4.0,
+   "blast_fx_scale": 0.55
+  },
+  "list": {
+   "time": 7.0,
+   "show": 2.2,
+   "still_speed": 0.8,
+   "still_grace": 0.8,
+   "quiet_grace": 1.3,
+   "repeat": 1.1,
+   "rules": {
+    "still": {
+     "title": "HE SEES YOU WHEN YOU'RE SLEEPING!",
+     "hint": "Santa's list: keep moving"
+    },
+    "quiet": {
+     "title": "BETTER NOT POUT!",
+     "hint": "Santa's list: keep throwing"
+    }
+   },
+   "coal": {
+    "flight_time": 1.0,
+    "arc_height": 9.0,
+    "telegraph": 0.8,
+    "lead_max": 0.0,
+    "shell": "coal_shell",
+    "ring_color": "(1.0, 0.25, 0.1, 1.0)",
+    "blast_radius": 1.6,
+    "blast_damage": 7.0,
+    "blast_push": 4.0,
+    "blast_fx_scale": 0.5
+   }
+  },
+  "refund": {
+   "time": 8.0,
+   "win_back": 0.01,
+   "coal_count": 3,
+   "text": "REFUNDED!",
+   "back_text": "RETURNED!"
+  },
+  "death_time": 2.5,
+  "confetti": [
+   "(0.95, 0.2, 0.25, 1.0)",
+   "(1.0, 0.8, 0.25, 1.0)",
+   "(0.3, 0.85, 0.4, 1.0)",
+   "(0.35, 0.55, 1.0, 1.0)"
+  ]
  }
 };
-const GAME_VERSION = "1.15";
+const GAME_VERSION = "1.16";
