@@ -2625,7 +2625,8 @@ const GAME = {
    "rudolph": 2.0,
    "frosty": 1.5,
    "mecha_santa": 2.0,
-   "wormamentus": 1.5
+   "wormamentus": 1.5,
+   "krampus_boss": 1.5
   },
   "weapons": [
    "gift_box",
@@ -2981,6 +2982,9 @@ const GAME = {
   ],
   "damage_penalty": 1.0,
   "apprentice_deals": 5,
+  "apprentice_from_wave": 15,
+  "give_back": 0.5,
+  "give_back_text": "+%d MAX HP",
   "apprentice_question": "Become Krampus's apprentice?",
   "apprentice_yes": "FOLLOW HIM DOWN",
   "apprentice_no": "NOT NOW",
@@ -3689,7 +3693,10 @@ const GAME = {
   "roll_speed": 7.0,
   "wide_from": 0.3,
   "roll_time": 0.45,
-  "blast_sound_gap": 0.06
+  "blast_sound_gap": 0.06,
+  "lurk_time": 4.0,
+  "lurk_most": 3,
+  "lurk_hiss": 0.9
  },
  "ENDING": {
   "wave": 20,
@@ -3728,7 +3735,6 @@ const GAME = {
  "HQ": {
   "phone_spot": "(-16.0, 0.0, 0.0)",
   "phone_facing": "(1.0, 0.0, 0.0)",
-  "phone_size": "(1.4, 2.6, 1.4)",
   "interact_radius": 2.6,
   "ring_every": 2.4,
   "ring_volume_db": -4.0,
@@ -3764,11 +3770,87 @@ const GAME = {
    "gingerbread_shield": 1.0
   },
   "drop_spread": [
-   1.5,
-   3.5
+   1.1,
+   2.6
   ],
+  "drop_free": 0.55,
   "damage_mult": 0.25,
   "hitbox_grow": 0.15,
+  "sky": {
+   "rooms": {
+    "background": "(0.1, 0.13, 0.27, 1.0)",
+    "ambient": "(0.86, 0.84, 0.95, 1.0)",
+    "energy": 0.62,
+    "fog": "(0.3, 0.34, 0.5, 1.0)",
+    "fog_density": 0.004
+   },
+   "roof": {
+    "background": "(0.1, 0.13, 0.3, 1.0)",
+    "ambient": "(0.7, 0.76, 1.0, 1.0)",
+    "energy": 0.85,
+    "fog": "(0.2, 0.25, 0.48, 1.0)",
+    "fog_density": 0.006
+   }
+  },
+  "rooms": {
+   "check_every": 0.1,
+   "margin": 1.5
+  },
+  "look": {
+   "near": 26.0,
+   "smoke_below": 0.66,
+   "fire_below": 0.33,
+   "smoke_every": 0.8,
+   "fire_every": 0.45,
+   "sparks_every": 1.3,
+   "topple_time": 1.1,
+   "topple_rest": 0.5,
+   "topple_sink": 0.7,
+   "topple_shake": 0.6
+  },
+  "breakables": {
+   "pool": 48,
+   "time": 1.3,
+   "speed": 2.4,
+   "spin": 9.0,
+   "gravity": 12.0,
+   "volume_db": -12.0,
+   "mug_colors": [
+    "(0.1, 0.5, 0.18, 1.0)",
+    "(0.8, 0.1, 0.1, 1.0)"
+   ],
+   "crt": {
+    "reach": 0.75,
+    "middle": "(0.0, 0.33, 0.0)",
+    "pieces": 6,
+    "size": 0.2,
+    "colors": [
+     "(0.85, 0.8, 0.65, 1.0)",
+     "(0.1, 0.35, 0.9, 1.0)",
+     "(0.1, 0.1, 0.14, 1.0)"
+    ]
+   },
+   "mug": {
+    "reach": 0.45,
+    "middle": "(0.0, 0.08, 0.0)",
+    "pieces": 3,
+    "size": 0.07,
+    "colors": [
+     "(1.0, 1.0, 1.0, 1.0)",
+     "(0.35, 0.18, 0.1, 1.0)"
+    ]
+   },
+   "cooler": {
+    "reach": 0.8,
+    "middle": "(0.0, 1.0, 0.0)",
+    "pieces": 6,
+    "size": 0.18,
+    "colors": [
+     "(0.35, 0.7, 1.0, 1.0)",
+     "(1.0, 1.0, 1.0, 1.0)"
+    ]
+   }
+  },
   "wreck_shake": 0.8,
   "wreck_burst": 4.0,
   "boss_when_left": 2,
@@ -4336,9 +4418,10 @@ const GAME = {
  },
  "SANTA_BOSS": {
   "name": "SANTA CLAUS",
-  "max_hp": 4000.0,
-  "tough_rate": 0.0085,
-  "tough_beyond": 0.11,
+  "max_hp": 12000.0,
+  "phase1_end": 0.4,
+  "tough_rate": 0.004,
+  "tough_beyond": 0.1,
   "xp": 0,
   "candy_chance": 0.0,
   "candy_min": 0,
@@ -4354,25 +4437,29 @@ const GAME = {
   "boxes": {
    "south": {
     "at": "(0.0, 0.0, -20.5)",
-    "colour": "blue",
-    "attack": "refund"
+    "colour": "blue"
    },
    "north": {
     "at": "(0.0, 0.0, 19.5)",
-    "colour": "gold",
-    "attack": "list"
+    "colour": "gold"
    },
    "east": {
     "at": "(25.5, 0.0, 0.0)",
-    "colour": "red",
-    "attack": "hohoho"
+    "colour": "red"
    },
    "west": {
     "at": "(-25.5, 0.0, 0.0)",
-    "colour": "green",
-    "attack": "presents"
+    "colour": "green"
    }
   },
+  "attacks": {
+   "hohoho": 3.0,
+   "presents": 3.0,
+   "list": 1.5,
+   "refund": 1.5
+  },
+  "per_pop": 2,
+  "combo_gap": 0.2,
   "first_box": "south",
   "box_appear": 0.45,
   "booth_hop": {
@@ -4380,27 +4467,27 @@ const GAME = {
    "height": 3.5
   },
   "stages": [
-   0.66,
-   0.33
+   0.8,
+   0.6
   ],
   "tell": [
-   1.1,
-   0.85,
-   0.7
+   0.8,
+   0.65,
+   0.5
   ],
   "inside": [
-   0.9,
-   0.65,
-   0.45
+   0.5,
+   0.35,
+   0.25
   ],
-  "rise_time": 0.3,
-  "duck_time": 0.3,
-  "linger": 0.7,
+  "rise_time": 0.25,
+  "duck_time": 0.25,
+  "linger": 0.35,
   "near_weight": 0.25,
   "shake": 0.09,
   "shake_rate": 26.0,
   "lid_open": 1.9,
-  "decoy_from": 3,
+  "decoy_from": 2,
   "decoy": {
    "count": 3,
    "spread": [
@@ -4417,13 +4504,24 @@ const GAME = {
    "blast_radius": 1.7,
    "blast_damage": 6.0,
    "blast_push": 4.0,
-   "blast_fx_scale": 0.5
+   "blast_fx_scale": 0.5,
+   "shockwave": {
+    "start_radius": 0.6,
+    "speed": 7.0,
+    "max_radius": 7.0,
+    "width": 0.9,
+    "thickness": 6.0,
+    "lift": 0.12,
+    "hit_height": 1.3,
+    "damage": 4.0,
+    "push": 4.0
+   }
   },
   "hohoho": {
    "shouts": 3,
    "warning": 1.15,
-   "gap": 0.15,
-   "width": 6.0,
+   "gap": 0.35,
+   "width": 5.0,
    "max_length": 44.0,
    "damage": 8.0,
    "push": 16.0,
@@ -4431,20 +4529,11 @@ const GAME = {
    "line_lift": 0.08
   },
   "presents": {
-   "wind_time": 0.4,
+   "wind_time": 0.35,
    "count": [
     7,
     9,
     11
-   ],
-   "real": 2,
-   "real_types": {
-    "hot_cocoa": 1.0,
-    "gingerbread_shield": 1.0
-   },
-   "real_spread": [
-    4.0,
-    14.0
    ],
    "spread": [
     2.5,
@@ -4460,11 +4549,22 @@ const GAME = {
    "blast_radius": 1.8,
    "blast_damage": 7.0,
    "blast_push": 4.0,
-   "blast_fx_scale": 0.55
+   "blast_fx_scale": 0.55,
+   "shockwave": {
+    "start_radius": 0.6,
+    "speed": 7.0,
+    "max_radius": 8.0,
+    "width": 0.9,
+    "thickness": 6.0,
+    "lift": 0.12,
+    "hit_height": 1.3,
+    "damage": 5.0,
+    "push": 4.0
+   }
   },
   "list": {
    "time": 7.0,
-   "show": 2.2,
+   "show": 1.6,
    "still_speed": 0.8,
    "still_grace": 0.8,
    "quiet_grace": 1.3,
@@ -4496,6 +4596,8 @@ const GAME = {
    "time": 8.0,
    "win_back": 0.01,
    "coal_count": 3,
+   "volley_at": 0.4,
+   "done_at": 1.6,
    "text": "REFUNDED!",
    "back_text": "RETURNED!"
   },
@@ -4505,7 +4607,346 @@ const GAME = {
    "(1.0, 0.8, 0.25, 1.0)",
    "(0.3, 0.85, 0.4, 1.0)",
    "(0.35, 0.55, 1.0, 1.0)"
-  ]
+  ],
+  "corridor": {
+   "start_z": -29.1,
+   "width": 12.0,
+   "height": 8.0,
+   "wall": 0.6,
+   "chunk": 48.0,
+   "chunks": 4,
+   "reach": 400.0,
+   "refit": 60.0,
+   "opening": "(5.4, 4.6)",
+   "door_time": 2.2,
+   "booth_blast": 3,
+   "pillar_every": 12.0,
+   "lights": 3,
+   "light_gap": 14.0,
+   "light_height": 6.5,
+   "light_range": 18.0,
+   "light_energy": 1.6,
+   "light_color": "(1.0, 0.82, 0.62, 1.0)"
+  },
+  "chase": {
+   "pace": 3.4,
+   "min_lead": 14.0,
+   "max_lead": 26.0,
+   "fly_height": 4.2,
+   "speed": 15.0,
+   "start_in": 4.0,
+   "hit_radius": 1.1,
+   "sections": [
+    0.0,
+    0.35,
+    0.7
+   ],
+   "every": [
+    2.6,
+    2.1,
+    1.7
+   ],
+   "warning": [
+    1.25,
+    1.15,
+    1.05
+   ],
+   "gap": [
+    3.4,
+    3.0,
+    2.6
+   ],
+   "doubles": [
+    0.0,
+    0.5,
+    1.0
+   ],
+   "double_warning": 1.0,
+   "behind": 30.0,
+   "ahead": 80.0,
+   "sweep_time": 0.3,
+   "reach": 0.75,
+   "edge": 0.4,
+   "damage": 9.0,
+   "push": 6.0,
+   "hit_height": 2.8,
+   "line_lift": 0.06,
+   "crash_time": 1.4,
+   "hint": {
+    "text": "Shoot down his sleigh!",
+    "seconds": 5.0
+   },
+   "dip": {
+    "sign": 0.8,
+    "down": 0.8,
+    "time": 2.5,
+    "up": 0.8,
+    "height": 1.5,
+    "lead": 8.5,
+    "speed": 45.0,
+    "sway": 1.0,
+    "throws": [
+     0.3,
+     1.1
+    ],
+    "aside": 3.0,
+    "hull_grow": 0.15,
+    "blast_share": 0.95,
+    "text": "SWOOPING IN!",
+    "color": "(1.0, 0.8, 0.25, 1.0)",
+    "ring": 1.6,
+    "flash": 7.0,
+    "flash_rate": 3.0,
+    "present": {
+     "lead_max": 6.0,
+     "flight_time": 1.1,
+     "arc_height": 1.6,
+     "telegraph": 0.95,
+     "shell": "santa_present",
+     "ring_color": "(1.0, 0.25, 0.1, 1.0)",
+     "blast_radius": 1.8,
+     "blast_damage": 7.0,
+     "blast_push": 4.0,
+     "blast_fx_scale": 0.55,
+     "shockwave": {
+      "start_radius": 0.6,
+      "speed": 7.0,
+      "max_radius": 8.0,
+      "width": 0.9,
+      "thickness": 6.0,
+      "lift": 0.12,
+      "hit_height": 1.3,
+      "damage": 5.0,
+      "push": 4.0
+     }
+    }
+   }
+  }
+ },
+ "KRAMPUS_BOSS": {
+  "name": "KRAMPUS",
+  "max_hp": 12000.0,
+  "damage_growth": 1.2,
+  "tough_rate": 0.0085,
+  "tough_beyond": 0.11,
+  "xp": 0,
+  "candy_chance": 0.0,
+  "candy_min": 0,
+  "candy_max": 0,
+  "contact_damage": 0.0,
+  "attack_range": 0.0,
+  "attack_cooldown": 1.0,
+  "speed": 4.0,
+  "scale": 1.5,
+  "head": 2.08,
+  "head_radius": 0.5,
+  "stages": [
+   0.667,
+   0.333
+  ],
+  "turn_rate": 7.0,
+  "run": [
+   5.0,
+   5.8,
+   6.6
+  ],
+  "spot": "(0.0, 0.0, -12.0)",
+  "rise_time": 1.0,
+  "intro_roar": 1.0,
+  "step_shake": 0.12,
+  "step_every": 0.38,
+  "shake_near": 10.0,
+  "horn_fire": 14,
+  "chase": [
+   2.6,
+   2.2,
+   1.8
+  ],
+  "lead": 0.8,
+  "lead_max": 3.0,
+  "far_distance": 10.0,
+  "far": {
+   "ram": 1.0,
+   "leap": 1.2,
+   "coals": 0.9,
+   "vanish": 1.4
+  },
+  "slash": {
+   "range": 2.8,
+   "chase_gap": 1.5,
+   "aim_time": 0.22,
+   "warning": [
+    0.55,
+    0.5,
+    0.45
+   ],
+   "reach": 3.4,
+   "width": 3.0,
+   "damage": 10.0,
+   "push": 11.0,
+   "combo": [
+    1,
+    2,
+    3
+   ],
+   "combo_gap": 0.15,
+   "recover": [
+    0.8,
+    0.6,
+    0.45
+   ],
+   "lunge": 1.2,
+   "line_lift": 0.06
+  },
+  "ram": {
+   "cooldown": 6.0,
+   "aim_time": 0.35,
+   "warning": [
+    0.85,
+    0.75,
+    0.65
+   ],
+   "speed": [
+    17.0,
+    19.0,
+    21.0
+   ],
+   "rams": [
+    1,
+    1,
+    2
+   ],
+   "width": 2.4,
+   "hit_radius": 1.6,
+   "damage": 12.0,
+   "push": 14.0,
+   "max_length": 44.0,
+   "min_run": 3.0,
+   "max_time": 3.0,
+   "stun": [
+    1.4,
+    1.2,
+    1.0
+   ],
+   "line_lift": 0.08
+  },
+  "leap": {
+   "cooldown": 5.0,
+   "crouch": 0.45,
+   "time": 0.9,
+   "height": 6.0,
+   "max_distance": 24.0,
+   "radius": 3.0,
+   "damage": 12.0,
+   "push": 12.0,
+   "patches": 3,
+   "patch_ring": 2.4,
+   "ring_color": "(1.0, 0.35, 0.05, 1.0)",
+   "shockwave": {
+    "start_radius": 1.0,
+    "speed": 8.0,
+    "max_radius": 11.0,
+    "width": 0.9,
+    "thickness": 6.0,
+    "lift": 0.12,
+    "hit_height": 1.3,
+    "damage": 8.0,
+    "push": 6.0
+   }
+  },
+  "coals": {
+   "cooldown": 5.0,
+   "mid_distance": 6.0,
+   "count": [
+    5,
+    7,
+    9
+   ],
+   "wind_time": 0.45,
+   "launch_gap": 0.14,
+   "spread": [
+    2.0,
+    6.5
+   ],
+   "flight_time": 1.2,
+   "arc_height": 7.0,
+   "telegraph": 0.9,
+   "lead_max": 6.0,
+   "shell": "fruitcake",
+   "ring_color": "(1.0, 0.45, 0.05, 1.0)",
+   "recover": 0.35
+  },
+  "vanish": {
+   "cooldown": 7.0,
+   "out_time": 0.3,
+   "gone": [
+    0.75,
+    0.6,
+    0.5
+   ],
+   "ahead": 2.6,
+   "rise_time": 0.22,
+   "warning": [
+    0.8,
+    0.7,
+    0.62
+   ],
+   "margin": 1.5,
+   "turns": [
+    0.0,
+    55.0,
+    -55.0,
+    110.0,
+    -110.0,
+    180.0
+   ]
+  },
+  "trail_from": 1,
+  "trail_every": 0.45,
+  "trail_back": 1.8,
+  "swing_from": 2,
+  "summon_delay": 1.6,
+  "return_delay": 1.2,
+  "returns": [
+   "(0.0, 0.0, -18.0)",
+   "(0.0, 0.0, 14.0)",
+   "(-20.0, 0.0, 0.0)",
+   "(20.0, 0.0, 0.0)"
+  ],
+  "summon_text": "Krampus lets his beasts loose!",
+  "return_text": "Krampus is back, and angrier!",
+  "death_time": 3.0,
+  "basement": {
+   "height": 16.0,
+   "spawn": "(0.0, 0.0, 16.0)",
+   "rune_glow": [
+    0.4,
+    0.0
+   ],
+   "rune_dim": "(0.1, 0.2, 1.6, 1.0)",
+   "rune_fade": 1.2,
+   "fire_glow": [
+    0.32,
+    0.9
+   ],
+   "flare_time": 3.0,
+   "markers": [
+    "(-24.0, 0.0, -24.0)",
+    "(0.0, 0.0, -26.0)",
+    "(24.0, 0.0, -24.0)",
+    "(-26.0, 0.0, 0.0)",
+    "(26.0, 0.0, 0.0)",
+    "(-24.0, 0.0, 20.0)",
+    "(24.0, 0.0, 20.0)",
+    "(0.0, 0.0, 21.0)"
+   ],
+   "fires": [
+    "(-26.0, 0.0, -26.0)",
+    "(26.0, 0.0, -26.0)",
+    "(-26.0, 0.0, 21.0)",
+    "(26.0, 0.0, 21.0)"
+   ]
+  }
  }
 };
-const GAME_VERSION = "1.16";
+const GAME_VERSION = "1.17";
